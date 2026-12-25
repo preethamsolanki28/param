@@ -625,7 +625,7 @@ class Dynamic(Parameter[_T]):
             self._set_instantiate(True)
             self._initialize_generator(self.default)
 
-    def _initialize_generator(self, gen, obj: Parameterized | None = None):
+    def _initialize_generator(self, gen, obj: Parameterized | type[Parameterized] | None = None):
         """Add 'last time' and 'last value' attributes to the generator."""
         # Could use a dictionary to hold these things.
         if obj is not None and hasattr(obj, "_Dynamic_time_fn"):
@@ -680,7 +680,7 @@ class Dynamic(Parameter[_T]):
 
         dynamic = callable(val)
         if dynamic:
-            self._initialize_generator(val, obj)
+            self._initialize_generator(val, self.owner if obj is None else obj)
         if obj is None:
             self._set_instantiate(dynamic)
 

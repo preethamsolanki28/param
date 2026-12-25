@@ -177,6 +177,35 @@ class TestDynamicTimeDependent(TestDynamicParameters):
         self.assertNotEqual(call_1, call_2)
         self.assertNotEqual(call_1, call_3)
 
+    def test_set_dynamic_time_fn_on_class(self):
+        class Counter:
+            def __init__(self):
+                self.count = 0
+
+            def __call__(self):
+                self.count += 1
+                return self.count
+
+        class P(param.Parameterized):
+            x = param.Dynamic(default=Counter())
+            y = param.Dynamic(default=0)
+
+        clock = param.Time()
+        P.param.set_dynamic_time_fn(clock)
+        self.assertIs(P.param.get_value_generator('x')._Dynamic_time_fn, clock)
+        self.assertEqual(P.x, 1)
+        self.assertEqual(P.x, 1)
+        clock += 1
+        self.assertEqual(P.x, 2)
+
+        # A generator assigned after configuring the class uses the same clock.
+        P.y = Counter()
+        self.assertIs(P.param.get_value_generator('y')._Dynamic_time_fn, clock)
+        self.assertEqual(P.y, 1)
+        self.assertEqual(P.y, 1)
+        clock += 1
+        self.assertEqual(P.y, 2)
+
     def test_dynamic_values_time_dependent(self):
         param.Dynamic.time_dependent = True
         with param.Dynamic.time_fn as t:

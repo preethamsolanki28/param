@@ -4400,7 +4400,7 @@ class Parameters:
         for n, p in param_objs.items():
             if not hasattr(p, '_value_is_dynamic'):
                 continue
-            is_dynamic = p._value_is_dynamic(None, self_._cls) if self_.self is None else p._value_is_dynamic(self_.self)
+            is_dynamic = p._value_is_dynamic(None, self_.cls) if self_.self is None else p._value_is_dynamic(self_.self)
             if is_dynamic:
                 g = self_.get_value_generator(n, param_objs)
                 g._Dynamic_time_fn = time_fn
